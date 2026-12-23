@@ -16,24 +16,24 @@ The code in `src/` and `include/` is built into a shared library that other pack
 
 1. Add the dependency to the other package's `package.xml`:
 
-```xml
-<depend>template_pkg</depend>
-```
+   ```xml
+   <depend>template_pkg</depend>
+   ```
 
 2. Find and link the library in its `CMakeLists.txt`, after the `add_executable` or `add_library` line for your target:
 
-```cmake
-find_package(template_pkg REQUIRED)
-target_link_libraries(my_node PUBLIC template_pkg::template_pkg)
-```
+   ```cmake
+   find_package(template_pkg REQUIRED)
+   target_link_libraries(my_node PUBLIC template_pkg::template_pkg)
+   ```
 
 3. Include the headers in your code:
 
-```cpp
-#include <template_pkg/minimal_publisher_node.hpp>
+   ```cpp
+   #include <template_pkg/minimal_publisher_node.hpp>
 
-auto node = std::make_shared<template_pkg::MinimalPublisherNode>();
-```
+   auto node = std::make_shared<template_pkg::MinimalPublisherNode>();
+   ```
 
 The dependencies of `template_pkg`, such as `rclcpp`, are linked automatically.
 
