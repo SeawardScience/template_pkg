@@ -12,8 +12,8 @@
 
 PROJECT_NAME           = "template_pkg"
 PROJECT_BRIEF          = "A template ROS2 Package"
-PROJECT_LOGO           = media/template_package_icon.svg
-PROJECT_ICON           = media/template_package_icon.svg
+PROJECT_LOGO           = media/logo_icon.svg
+PROJECT_ICON           = media/logo_icon.svg
 
 # The GitHub action replaces this with the latest git tag, if there is one
 PROJECT_NUMBER         = "1.0.0"

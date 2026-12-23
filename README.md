@@ -1,5 +1,5 @@
 # ROS2 Template C++ Package
-![ROS 2 Template Package](docs/media/template_package.svg)
+![Logo](docs/media/logo.svg)
 
 This package was designed as a starting point for building a ROS2 C++ package with:
 - automatically configuring cmake file
