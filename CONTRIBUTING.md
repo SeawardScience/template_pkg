@@ -12,7 +12,7 @@ Please consult the maintainers before you create a fork that will change existin
 
 ## Fixing a Bug in Production Code
 
-To fix a bug make a create a branch from `master`. This branch should be labeled `hotfix/x.y.z-description` where x.y.z follow the [semantic versioning convention](https://semver.org/).
+To fix a bug, create a branch from `master`. This branch should be labeled `hotfix/x.y.z-description` where x.y.z follows the [semantic versioning convention](https://semver.org/).
 
 When the bugfix is complete, make a pull request back to `master` and the maintainers will review and merge it.  
 
@@ -24,5 +24,5 @@ Once your modification is completed, make a pull request back to the `devel` bra
 
 ## Additional Guidelines
 
-Please review and adhere to the style guidelines our [Development Conventions]().   
+Please review and adhere to the style guidelines in our [Development Conventions](https://usf-comit.github.io/development-conventions/).   
 

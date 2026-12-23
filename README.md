@@ -1,13 +1,43 @@
 # ROS2 Template C++ Package
-![alt text](docs/media/template_package.png)
-This package is was designed as a starting point for building a ROS2 C++ package with:
+![ROS 2 Template Package](docs/media/template_package.svg)
+
+This package was designed as a starting point for building a ROS2 C++ package with:
 - automatically configuring cmake file
 - pre-defined structures and conventions for namespacing and code structures
 - adherence to ROS2 design conventions
 - pre-included doxygen configuration with easy to use and stylish output
 - pre-defined github actions to build the documentation and deploy it to github.io
 
-It is highly recomended that you complete the following checklist before you make public a repository derived from this package.
+It is highly recommended that you complete the following checklist before you make public a repository derived from this package.
+
+# Using the Library from Another Package
+
+The code in `src/` and `include/` is built into a shared library that other packages can link to.  In a package made from this template, replace `template_pkg` with the name of your package.
+
+1. Add the dependency to the other package's `package.xml`:
+
+```xml
+<depend>template_pkg</depend>
+```
+
+2. Find and link the library in its `CMakeLists.txt`, after the `add_executable` or `add_library` line for your target:
+
+```cmake
+find_package(template_pkg REQUIRED)
+target_link_libraries(my_node PUBLIC template_pkg::template_pkg)
+```
+
+3. Include the headers in your code:
+
+```cpp
+#include <template_pkg/minimal_publisher_node.hpp>
+
+auto node = std::make_shared<template_pkg::MinimalPublisherNode>();
+```
+
+The dependencies of `template_pkg`, such as `rclcpp`, are linked automatically.
+
+If the other package was also made from this template, you only need to add `template_pkg` to `ROS_DEPENDS` at the top of its `CMakeLists.txt` instead of step 2.
 
 # Public Repository Checklist   
 
@@ -20,33 +50,33 @@ All public repositories for this organization must comply with the following che
   - A few sentences briefly describing what the package is for
   - Installation instructions detailed enough to be executed by a novice linux/ROS user
   - A quick start guide or hello world
-  - A template [README.md](README.md) is available below.
+  - A [README template](#readme-template) is available below.
 - **CONTRIBUTING.md file:** This file describes how to contribute to the project.  A default [CONTRIBUTING.md](CONTRIBUTING.md) is available here.  It can be modified as necessary.
-- **LICENSE file:** A license file should be included. (the licence file in this packag has some options)
+- **LICENSE file:** A license file should be included. (the license file in this package has some options)
 - **Semantic Versioning:** The repo must adhere to [Semantic Versioning 2.0](https://semver.org/).
 - **An initial tagged release:** 
-  - If the project is ready to ship  include initial release with `v1.0.0`
+  - If the project is ready to ship, include an initial release with `v1.0.0`
   - Pre-release code may be shared and must be tagged as `v0.x.y`
 - **All code in the master branch must ALWAYS be deployable**
 
 ## Highly Encouraged
 
-- **Adherence to our [Style Guide](style_guide):** This is especially recommended if you are starting a new project.  If you are migrating an old one, it can be overlooked.
-- **Use of GitFlow:** Follow our [guidelines on version control](version_control) for more info
+- **Adherence to our [Style Guide](https://usf-comit.github.io/development-conventions/style_guide.html):** This is especially recommended if you are starting a new project.  If you are migrating an old one, it can be overlooked.
+- **Use of GitFlow:** Follow our [guidelines on version control](https://usf-comit.github.io/development-conventions/version_control.html) and the [branching strategy](CONTRIBUTING.md#branching-strategy) for more info
 
-## Sugested
+## Suggested
 - Issues template
-- Doxygen documentation for C++ code (a template can be foudn in this package)
+- Doxygen documentation for C++ code (a template can be found in this package)
 
 
 
 # README template  
 
-A few lines describing what your project is and what it does.   A picture of your software in action is highly recomended.
+A few lines describing what your project is and what it does.   A picture of your software in action is highly recommended.
 
 ## Installation
 
-how to install the package whitout compilation.
+how to install the package without compilation.
 
 ## Compiling
 

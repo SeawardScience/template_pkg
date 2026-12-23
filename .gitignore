@@ -1,3 +1,13 @@
 _*
 
 *.autosave
+
+# colcon
+build/
+install/
+log/
+
+# Qt Creator
+.qtcreator/
+*.workspace
+*.user

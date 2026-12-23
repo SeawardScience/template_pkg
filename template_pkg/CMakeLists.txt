@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.20)
 
 ################################
 ##  CONFIGURE THIS FILE HERE  ##
@@ -15,13 +15,14 @@ set(EXTERNAL_DEPENDS
 
   )
 
+# CMake targets or libraries to link from EXTERNAL_DEPENDS (eg Eigen3::Eigen)
 set(EXTERNAL_DEPENDS_LIB
 
   )
 
 
 get_filename_component(PACKAGE_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME)
-message("Creating Package: ${PACKAGE_NAME}")
+message(STATUS "Creating Package: ${PACKAGE_NAME}")
 project(${PACKAGE_NAME})  ## this package name is the name of the directory this cmake file is in
 
 
@@ -44,48 +45,85 @@ foreach(DEPEND ${ROS_DEPENDS} ${EXTERNAL_DEPENDS})
   find_package(${DEPEND} REQUIRED)
 endforeach(DEPEND)
 
+# collect the CMake targets exported by each ROS dependency
+set(ROS_DEPENDS_TARGETS "")
+foreach(DEPEND ${ROS_DEPENDS})
+  list(APPEND ROS_DEPENDS_TARGETS ${${DEPEND}_TARGETS})
+endforeach(DEPEND)
+
 
 ################
 ## Find files ##
 ################
 
-file(GLOB HDRS CONFIGURE_DEPENDS
+file(GLOB_RECURSE HDRS CONFIGURE_DEPENDS
   "include/${PROJECT_NAME}/*.h"
-)
-file(GLOB SRCS CONFIGURE_DEPENDS
-  "src/*.cpp"
+  "include/${PROJECT_NAME}/*.hpp"
   "src/*.hpp"
+)
+file(GLOB_RECURSE SRCS CONFIGURE_DEPENDS
+  "src/*.cpp"
 )
 file(GLOB NODES CONFIGURE_DEPENDS
   "nodes/*.cpp"
-)
-
-include_directories(
-  include
 )
 
 ###########
 ## Build ##
 ###########
 
+# Everything in src/ is compiled once into a shared library (lib${PROJECT_NAME}.so).
+# The nodes link to it, and other packages can use it with:
+#   find_package(${PROJECT_NAME} REQUIRED)
+#   target_link_libraries(my_target PUBLIC ${PROJECT_NAME}::${PROJECT_NAME})
+set(LIBRARY ${PROJECT_NAME}_lib)
+if(SRCS)
+  add_library(${LIBRARY} SHARED ${HDRS} ${SRCS})
+  set_target_properties(${LIBRARY} PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
+  set(LIBRARY_SCOPE PUBLIC)
+  set(LIBRARY_EXPORT_OPTIONS HAS_LIBRARY_TARGET)
+else()  # nothing to compile, so make it a header-only library
+  add_library(${LIBRARY} INTERFACE)
+  set(LIBRARY_SCOPE INTERFACE)
+  set(LIBRARY_EXPORT_OPTIONS "")
+endif()
+set_target_properties(${LIBRARY} PROPERTIES EXPORT_NAME ${PROJECT_NAME})
+target_link_libraries(${LIBRARY} ${LIBRARY_SCOPE} ${ROS_DEPENDS_TARGETS} ${EXTERNAL_DEPENDS_LIB})
+target_include_directories(${LIBRARY} ${LIBRARY_SCOPE}
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/${PROJECT_NAME}>"
+  "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
+)
+
 set(EXECUTABLES "")  # for installing later
 
-message("buliding ${PROJECT_NAME} node: ")
+message(STATUS "building ${PROJECT_NAME} node: ")
 
 foreach(NODE_FILE ${NODES})
   get_filename_component(NODE_NAME ${NODE_FILE} NAME_WE)
-  message("  - " ${NODE_NAME})
+  message(STATUS "  - " ${NODE_NAME})
   list(APPEND EXECUTABLES ${NODE_NAME})
-  add_executable(${NODE_NAME} ${NODE_FILE} ${HDRS} ${SRCS})
-  ament_target_dependencies(${NODE_NAME} ${ROS_DEPENDS} ${EXTERNAL_DEPENDS_LIB})
-  target_include_directories(${NODE_NAME} PRIVATE "include/${PROJECT_NAME}/")
+  add_executable(${NODE_NAME} ${NODE_FILE})
+  target_link_libraries(${NODE_NAME} PRIVATE ${LIBRARY})
+  # lets an installed node find the library when it is started directly
+  set_target_properties(${NODE_NAME} PROPERTIES INSTALL_RPATH "$ORIGIN/..")
 endforeach(NODE_FILE)
 
 
-message("  Installing: " ${EXECUTABLES})
+message(STATUS "  Installing: " ${EXECUTABLES})
 install(TARGETS
   ${EXECUTABLES}
   DESTINATION lib/${PROJECT_NAME}/
+)
+install(TARGETS ${LIBRARY}
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+install(DIRECTORY
+  include/
+  DESTINATION include/${PROJECT_NAME}
 )
 install(DIRECTORY
   launch
@@ -95,6 +133,16 @@ install(DIRECTORY
   config
   DESTINATION share/${PROJECT_NAME}/
 )
+
+############
+## Export ##
+############
+
+# lets other packages find the library and everything it depends on
+set(EXPORT_DEPENDS ${ROS_DEPENDS} ${EXTERNAL_DEPENDS})
+list(REMOVE_ITEM EXPORT_DEPENDS ament_cmake)
+ament_export_targets(export_${PROJECT_NAME} ${LIBRARY_EXPORT_OPTIONS})
+ament_export_dependencies(${EXPORT_DEPENDS})
 
 #############
 ## testing ##
