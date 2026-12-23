@@ -1,7 +1,8 @@
 # ROS2 Template C++ Package
-![ROS 2 Template Package](docs/media/template_package.svg)
+![Logo](docs/media/logo.svg)
 
 This package was designed as a starting point for building a ROS2 C++ package with:
+
 - automatically configuring cmake file
 - pre-defined structures and conventions for namespacing and code structures
 - adherence to ROS2 design conventions
@@ -10,94 +11,97 @@ This package was designed as a starting point for building a ROS2 C++ package wi
 
 It is highly recommended that you complete the following checklist before you make public a repository derived from this package.
 
-# Using the Library from Another Package
+## Using the Library from Another Package
 
-The code in `src/` and `include/` is built into a shared library that other packages can link to.  In a package made from this template, replace `template_pkg` with the name of your package.
+The code in `src/` and `include/` is built into a shared library that other packages can link to. In a package made from this template, replace `template_pkg` with the name of your package.
 
 1. Add the dependency to the other package's `package.xml`:
 
-```xml
-<depend>template_pkg</depend>
-```
+   ```xml
+   <depend>template_pkg</depend>
+   ```
 
 2. Find and link the library in its `CMakeLists.txt`, after the `add_executable` or `add_library` line for your target:
 
-```cmake
-find_package(template_pkg REQUIRED)
-target_link_libraries(my_node PUBLIC template_pkg::template_pkg)
-```
+   ```cmake
+   find_package(template_pkg REQUIRED)
+   target_link_libraries(my_node PUBLIC template_pkg::template_pkg)
+   ```
 
 3. Include the headers in your code:
 
-```cpp
-#include <template_pkg/minimal_publisher_node.hpp>
+   ```cpp
+   #include <template_pkg/minimal_publisher_node.hpp>
 
-auto node = std::make_shared<template_pkg::MinimalPublisherNode>();
-```
+   auto node = std::make_shared<template_pkg::MinimalPublisherNode>();
+   ```
 
 The dependencies of `template_pkg`, such as `rclcpp`, are linked automatically.
 
 If the other package was also made from this template, you only need to add `template_pkg` to `ROS_DEPENDS` at the top of its `CMakeLists.txt` instead of step 2.
 
-# Public Repository Checklist   
+## Public Repository Checklist
 
-## Requirements
+### Requirements
 
-All public repositories for this organization must comply with the following checklist.  If they do not, an administrator will make your repository private until it complies. 
+All public repositories for this organization must comply with the following checklist. If they do not, an administrator will make your repository private until it complies.
 
-- **README.md file:** Every package must have a README.md file in the root of the repository.  The readme must describe, at least, the following:
+- **`README.md` file:** Every package must have a `README.md` file in the root of the repository. The readme must describe, at least, the following:
   - The name of the package
   - A few sentences briefly describing what the package is for
   - Installation instructions detailed enough to be executed by a novice linux/ROS user
   - A quick start guide or hello world
-  - A [README template](#readme-template) is available below.
-- **CONTRIBUTING.md file:** This file describes how to contribute to the project.  A default [CONTRIBUTING.md](CONTRIBUTING.md) is available here.  It can be modified as necessary.
-- **LICENSE file:** A license file should be included. (the license file in this package has some options)
+
+  A [README template](#readme-template) is available below.
+
+- **`CONTRIBUTING.md` file:** This file describes how to contribute to the project. A default [CONTRIBUTING.md](CONTRIBUTING.md) is available here. It can be modified as necessary.
+- **`LICENSE` file:** A license file should be included (the license file in this package has some options).
 - **Semantic Versioning:** The repo must adhere to [Semantic Versioning 2.0](https://semver.org/).
-- **An initial tagged release:** 
+- **An initial tagged release:**
   - If the project is ready to ship, include an initial release with `v1.0.0`
   - Pre-release code may be shared and must be tagged as `v0.x.y`
 - **All code in the master branch must ALWAYS be deployable**
 
-## Highly Encouraged
+### Highly Encouraged
 
-- **Adherence to our [Style Guide](https://usf-comit.github.io/development-conventions/style_guide.html):** This is especially recommended if you are starting a new project.  If you are migrating an old one, it can be overlooked.
+- **Adherence to our [Style Guide](https://usf-comit.github.io/development-conventions/style_guide.html):** This is especially recommended if you are starting a new project. If you are migrating an old one, it can be overlooked.
 - **Use of GitFlow:** Follow our [guidelines on version control](https://usf-comit.github.io/development-conventions/version_control.html) and the [branching strategy](CONTRIBUTING.md#branching-strategy) for more info
 
-## Suggested
+### Suggested
+
 - Issues template
 - Doxygen documentation for C++ code (a template can be found in this package)
 
+---
 
+# README template
 
-# README template  
-
-A few lines describing what your project is and what it does.   A picture of your software in action is highly recommended.
+A few lines describing what your project is and what it does. A picture of your software in action is highly recommended.
 
 ## Installation
 
-how to install the package without compilation.
+How to install the package without compilation.
 
 ## Compiling
 
-how to compile the package including dependencies and nicely formatted commands.  This section should be geared toward developers and collaborators.
+How to compile the package including dependencies and nicely formatted commands. This section should be geared toward developers and collaborators.
 
-```
+```bash
 sudo make install
 ```
 
 ## Running the package
 
-A basic hello world use of your package
+A basic hello world use of your package.
 
 ## Parameters
 
-a description of the ros parameters for your package.  It would be good to update the config directory too with some example yaml.
+A description of the ros parameters for your package. It would be good to update the config directory too with some example yaml.
 
 ## Services
 
-a description of any ros services your package uses
+A description of any ros services your package uses.
 
 ## Contributing
 
-Thank you for considering a contribution to this package.   Please review our [CONTRIBUTING](CONTRIBUTING.md) guidelines to get started.
+Thank you for considering a contribution to this package. Please review our [CONTRIBUTING](CONTRIBUTING.md) guidelines to get started.

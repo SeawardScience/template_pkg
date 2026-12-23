@@ -1,47 +1,73 @@
 name: Pages
+
+# Pull requests only build the documentation, to check that it works.
+# It is published when the default branch changes.
 on:
   push:
     branches:
       - master
       - main
-      
+  pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  
+
+env:
+  # To update Doxygen, change both of these.  The checksum is the output of
+  # sha256sum doxygen-<version>.linux.bin.tar.gz
+  DOXYGEN_VERSION: 1.18.0
+  DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
+
 jobs:
-  deploy:
-    runs-on: ubuntu-20.04
+  build:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-#      - name: set version
-#        run: echo "PROJECT_NUMBER = `git describe --tags`" >> Doxyfile
-      - name: Generate Documentation
-        uses: mattnotmitt/doxygen-action@edge
+          fetch-depth: 0  # the version number comes from the git tags
+
+      - name: Install Doxygen and Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends graphviz
+          archive="doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/$archive"
+          echo "$DOXYGEN_SHA256  $archive" | sha256sum --check
+          tar --extract --file "$archive" "doxygen-${DOXYGEN_VERSION}/bin/doxygen"
+          echo "$RUNNER_TEMP/doxygen-${DOXYGEN_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Generate documentation
+        working-directory: docs
+        run: |
+          # use the latest git tag as the version, or the one in the Doxyfile if there are no tags
+          if version=$(git describe --tags 2>/dev/null); then
+            (cat Doxyfile; echo "PROJECT_NUMBER = \"$version\"") | doxygen -
+          else
+            doxygen
+          fi
+
+      - name: Upload documentation
+        uses: actions/upload-pages-artifact@v5
         with:
-            working-directory: 'docs/'
-            doxyfile-path: 'Doxyfile'
-            
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: 'docs/_doxygen/html'
+          path: docs/_doxygen/html
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-
-      
-      # - name: Deploy
-      #   uses: peaceiris/actions-gh-pages@v3
-      #   with:
-      #     github_token: ${{ secrets.GITHUB_TOKEN }}
-      #     publish_dir: ./docs/_doxygen/html
+        uses: actions/deploy-pages@v5
