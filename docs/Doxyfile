@@ -32,7 +32,8 @@ EXCLUDE                = doxygen-awesome-css \
                          _doxygen \
                          ../build \
                          ../install \
-                         ../log
+                         ../log \
+                         ../rename_package.py
 EXCLUDE_PATTERNS       = */launch/*
 IMAGE_PATH             = media
 USE_MDFILE_AS_MAINPAGE = ../README.md

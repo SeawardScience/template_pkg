@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 
+## the package name is the name of the directory this cmake file is in
+get_filename_component(PACKAGE_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME)
+
 ################################
 ##  CONFIGURE THIS FILE HERE  ##
 ################################
@@ -8,7 +11,7 @@ set(ROS_DEPENDS
     ament_cmake
     rclcpp
     std_msgs
-    template_pkg_interfaces
+    ${PACKAGE_NAME}_interfaces
   )
 
 set(EXTERNAL_DEPENDS
@@ -21,9 +24,8 @@ set(EXTERNAL_DEPENDS_LIB
   )
 
 
-get_filename_component(PACKAGE_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME)
 message(STATUS "Creating Package: ${PACKAGE_NAME}")
-project(${PACKAGE_NAME})  ## this package name is the name of the directory this cmake file is in
+project(${PACKAGE_NAME})
 
 
 add_compile_definitions(CMAKE_PACKAGE_NAME=${PACKAGE_NAME})

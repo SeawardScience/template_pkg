@@ -11,9 +11,23 @@ This package was designed as a starting point for building a ROS2 C++ package wi
 
 It is highly recommended that you complete the following checklist before you make public a repository derived from this package.
 
+## Renaming the Package
+
+When you create a repository with GitHub's **Use this template** button, the package is named after your repository. For example, a repository called `My-Sonar-Driver` gets a package called `my_sonar_driver`.
+
+This takes about a minute, and adds a commit called "Rename the package" to your new repository. Wait for that commit before you clone the repository. If you already cloned it, run `git pull`. If the commit doesn't appear, look for an error in the **Actions** tab of your repository, or rename the package yourself.
+
+To choose a different name, or to rename the package later, run this in the top folder of your repository:
+
+```bash
+python3 rename_package.py my_new_package
+```
+
+This renames the package, its interfaces package, their folders and the C++ namespace, and updates the name everywhere it is used, including in this file. Commit your work first. The script stages its changes but doesn't commit them, so you can review them with `git diff --staged` or undo them with `git reset --hard`.
+
 ## Using the Library from Another Package
 
-The code in `src/` and `include/` is built into a shared library that other packages can link to. In a package made from this template, replace `template_pkg` with the name of your package.
+The code in `src/` and `include/` is built into a shared library that other packages can link to.
 
 1. Add the dependency to the other package's `package.xml`:
 
