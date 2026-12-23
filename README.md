@@ -25,6 +25,18 @@ python3 rename_package.py my_new_package
 
 This renames the package, its interfaces package, their folders and the C++ namespace, and updates the name everywhere it is used, including in this file. Commit your work first. The script stages its changes but doesn't commit them, so you can review them with `git diff --staged` or undo them with `git reset --hard`.
 
+## Setting the Version
+
+The version number is set in the main package's `package.xml`. The build and the documentation read it from there. To change it, run this in the top folder of your repository:
+
+```bash
+python3 set_version.py 1.2.0
+```
+
+This also updates the interfaces package and `CITATION.cff`, including the release date. It then prints the commands to commit, tag and push the release. GitHub checks that all of these versions match each time you push, and that a release tag such as `v1.2.0` matches them too.
+
+A new package starts with the version of the template, so set your own before your first release.
+
 ## Using the Library from Another Package
 
 The code in `src/` and `include/` is built into a shared library that other packages can link to.

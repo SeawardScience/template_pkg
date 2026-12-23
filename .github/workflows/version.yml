@@ -1,0 +1,30 @@
+name: Version
+
+# Checks that every file has the same version number, and that release tags match it
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check the version
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          # ignore tags that aren't version numbers
+          if [[ ! "$TAG" =~ ^v?[0-9] ]]; then
+            TAG=""
+          fi
+          if ! output=$(python3 set_version.py --check "$TAG" 2>&1); then
+            echo "::error title=The version numbers don't match::${output//$'\n'/%0A}"
+            exit 1
+          fi
+          echo "$output"
