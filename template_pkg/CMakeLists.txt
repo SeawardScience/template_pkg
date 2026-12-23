@@ -54,6 +54,10 @@ foreach(DEPEND ${ROS_DEPENDS})
 endforeach(DEPEND)
 
 
+# read the version number from package.xml
+ament_package_xml()
+string(REGEX MATCH "^[0-9]+" PACKAGE_VERSION_MAJOR ${${PROJECT_NAME}_VERSION})
+
 ################
 ## Find files ##
 ################
@@ -81,7 +85,11 @@ file(GLOB NODES CONFIGURE_DEPENDS
 set(LIBRARY ${PROJECT_NAME}_lib)
 if(SRCS)
   add_library(${LIBRARY} SHARED ${HDRS} ${SRCS})
-  set_target_properties(${LIBRARY} PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
+  set_target_properties(${LIBRARY} PROPERTIES
+    OUTPUT_NAME ${PROJECT_NAME}
+    VERSION ${${PROJECT_NAME}_VERSION}
+    SOVERSION ${PACKAGE_VERSION_MAJOR}
+  )
   set(LIBRARY_SCOPE PUBLIC)
   set(LIBRARY_EXPORT_OPTIONS HAS_LIBRARY_TARGET)
 else()  # nothing to compile, so make it a header-only library

@@ -15,8 +15,8 @@ PROJECT_BRIEF          = "A template ROS2 Package"
 PROJECT_LOGO           = media/logo_icon.svg
 PROJECT_ICON           = media/logo_icon.svg
 
-# The GitHub action replaces this with the latest git tag, if there is one
-PROJECT_NUMBER         = "1.0.0"
+# The GitHub action sets this to the version in package.xml
+PROJECT_NUMBER         = $(PACKAGE_VERSION)
 
 # The include directory of your package, so that the documentation shows
 # #include <template_pkg/file.hpp> instead of just the file name
@@ -33,7 +33,8 @@ EXCLUDE                = doxygen-awesome-css \
                          ../build \
                          ../install \
                          ../log \
-                         ../rename_package.py
+                         ../rename_package.py \
+                         ../set_version.py
 EXCLUDE_PATTERNS       = */launch/*
 IMAGE_PATH             = media
 USE_MDFILE_AS_MAINPAGE = ../README.md
